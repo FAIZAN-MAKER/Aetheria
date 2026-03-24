@@ -49,13 +49,11 @@ function GlassReflection({
       <motion.span
         className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-700"
         style={{
-          opacity: isActive ? 1 : 0,
-          background: `radial-gradient(ellipse at var(--rx) var(--ry), ${accentColor}18 0%, transparent 68%)`,
-          // @ts-expect-error - Framer motion handles MotionValues in CSS variables
-          "--rx": gradX,
-          // @ts-expect-error - Framer motion handles MotionValues in CSS variables
-          "--ry": gradY,
-        } as React.CSSProperties}
+  opacity: isActive ? 1 : 0,
+  background: `radial-gradient(ellipse at var(--rx) var(--ry), ${accentColor}18 0%, transparent 68%)`,
+  "--rx": gradX,
+  "--ry": gradY,
+} as any} // Using 'as any' here is the safest way to clear Vercel's CSS variable check
       />
       <motion.span
         className="pointer-events-none absolute inset-0 rounded-[inherit]"
