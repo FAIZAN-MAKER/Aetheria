@@ -8,6 +8,7 @@ import {
   useScroll,
   useSpring,
   useTransform,
+  MotionValue,
 } from "framer-motion";
 import DnaScene from "@/components/about/DnaScene";
 
@@ -35,8 +36,8 @@ function GlassReflection({
   isActive,
   accentColor,
 }: {
-  rotateX: ReturnType<typeof useTransform>;
-  rotateY: ReturnType<typeof useTransform>;
+  rotateX: MotionValue<number>;
+  rotateY: MotionValue<number>;
   isActive: boolean;
   accentColor: string;
 }) {
@@ -50,7 +51,9 @@ function GlassReflection({
         style={{
           opacity: isActive ? 1 : 0,
           background: `radial-gradient(ellipse at var(--rx) var(--ry), ${accentColor}18 0%, transparent 68%)`,
+          // @ts-expect-error - Framer motion handles MotionValues in CSS variables
           "--rx": gradX,
+          // @ts-expect-error - Framer motion handles MotionValues in CSS variables
           "--ry": gradY,
         } as React.CSSProperties}
       />
@@ -58,7 +61,10 @@ function GlassReflection({
         className="pointer-events-none absolute inset-0 rounded-[inherit]"
         style={{
           background: `linear-gradient(115deg, rgba(255,255,255,0.055) 0%, transparent 55%, rgba(255,255,255,0.018) 100%)`,
-          backgroundPosition: `${gradX} ${gradY}`,
+          backgroundPosition: useTransform(
+            [gradX, gradY],
+            ([x, y]) => `${x} ${y}`
+          ),
         }}
       />
       <span
@@ -104,8 +110,9 @@ function StoryBlock({
       : "rgba(0,210,255,0.75)"
     : "rgba(255,255,255,0.09)";
 
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
+  // FIX: Explicitly type these as <number>
+  const mouseX = useMotionValue<number>(0);
+  const mouseY = useMotionValue<number>(0);
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLElement>) => {
@@ -173,7 +180,7 @@ function StoryBlock({
           style={{
             backgroundImage: `linear-gradient(92deg, #00d2ff 0%, #ffffff 48%, #9d50bb 100%)`,
             backgroundSize: "200% 100%",
-            backgroundPosition: shimmer as unknown as string,
+            backgroundPosition: shimmer,
           }}
         >
           {heading}
